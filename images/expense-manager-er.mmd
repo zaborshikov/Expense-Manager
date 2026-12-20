@@ -1,0 +1,77 @@
+erDiagram
+    profiles ||--o| accounts : "profile_id"
+    accounts ||--o{ sessions : "account_id"
+    accounts ||--o{ api_tokens : "account_id"
+    profiles ||--o{ wallets : "profile_id"
+    profiles ||--o{ transactions : "profile_id"
+    profiles ||--o{ wallet_transfers : "profile_id"
+    wallets o|--o{ transactions : "wallet_id"
+    categories ||--o{ transactions : "category_id"
+    currencies ||--o{ transactions : "currency"
+    wallets ||--o{ wallet_transfers : "from_wallet_id"
+    wallets ||--o{ wallet_transfers : "to_wallet_id"
+
+    profiles {
+        bigint id PK
+        text name
+        text role
+        timestamptz created_at
+    }
+    accounts {
+        bigint profile_id PK,FK
+        varchar email UK
+        bytea password_hash
+    }
+    sessions {
+        varchar token_hash PK
+        bigint account_id FK
+        timestamptz expires_at
+    }
+    api_tokens {
+        bigint id PK
+        bigint account_id FK
+        varchar token_hash UK
+        text name
+        text scope
+        timestamptz created_at
+        timestamptz expires_at
+    }
+    wallets {
+        bigint id PK
+        bigint profile_id FK
+        text name
+    }
+    transactions {
+        bigint id PK
+        bigint profile_id FK
+        bigint wallet_id FK
+        bigint category_id FK
+        varchar currency FK
+        text type
+        bigint amount_minor
+        date occurred_on
+        text description
+        text idempotency_key
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    wallet_transfers {
+        bigint id PK
+        bigint profile_id FK
+        bigint from_wallet_id FK
+        bigint to_wallet_id FK
+        bigint amount_minor
+        date date
+        varchar idempotency_key
+    }
+    categories {
+        bigint id PK
+        text code UK
+        text name
+        text type
+    }
+    currencies {
+        varchar code PK
+        text name
+        bigint minor_units
+    }
